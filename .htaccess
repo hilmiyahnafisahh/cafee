@@ -1,0 +1,6 @@
+# Dipakai kalau document root hosting mengarah ke folder proyek (bukan ke public/).
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
