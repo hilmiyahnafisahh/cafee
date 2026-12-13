@@ -1,0 +1,127 @@
+/* ===== Giant Hope Coffee — tema panel POS terang ===== */
+:root { --ghc-bg:#f5f4f1; --ghc-ink:#2b1a10; --ghc-muted:#8b8178; --ghc-line:#ece8e3; --ghc-accent:#e0603a; --ghc-brown:#4a2c17; --ghc-green:#1f5130; }
+
+.fi-body { background: var(--ghc-bg) !important; }
+.dark .fi-body { background: #121010 !important; }
+.fi-header-heading { font-weight: 700; letter-spacing: -.02em; }
+
+/* Brand: lingkaran abu-abu seperti logo GHC */
+.ghc-brand { display:flex; align-items:center; gap:.65rem; white-space:nowrap; }
+.ghc-brand__mark { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:999px; background:#6b6b6b; color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+.ghc-brand__mark svg { width:1.15rem; height:1.15rem; }
+.ghc-brand__text { display:flex; flex-direction:column; line-height:1.1; }
+.ghc-brand__text strong { font-size:.95rem; font-weight:800; letter-spacing:-.01em; color:var(--ghc-ink); text-transform:uppercase; }
+.ghc-brand__text small { font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ghc-muted); font-weight:600; }
+.dark .ghc-brand__text strong { color:#fff; }
+.fi-sidebar-header .fi-brand-name { display:none; }
+
+/* Sidebar putih bersih */
+.fi-sidebar { background:#fff !important; border-right:1px solid var(--ghc-line) !important; }
+.dark .fi-sidebar { background:#1a1716 !important; border-color:rgba(255,255,255,.06) !important; }
+.fi-sidebar-header { background:transparent !important; box-shadow:none !important; border-bottom:1px solid var(--ghc-line) !important; }
+.fi-sidebar-group-label { font-size:.66rem !important; letter-spacing:.1em; text-transform:uppercase; color:#b3aaa2 !important; }
+.fi-sidebar-item-button { border-radius:.7rem !important; }
+.fi-sidebar-item-label { font-weight:500; color:#5b5149 !important; }
+.fi-sidebar-item-icon { color:#a89f97 !important; }
+.fi-sidebar-item-active .fi-sidebar-item-button { background:#fbefe9 !important; box-shadow: inset 3px 0 0 var(--ghc-accent); }
+.fi-sidebar-item-active .fi-sidebar-item-label { color:var(--ghc-accent) !important; font-weight:700; }
+.fi-sidebar-item-active .fi-sidebar-item-icon { color:var(--ghc-accent) !important; }
+.dark .fi-sidebar-item-label { color:#d6d0ca !important; }
+.dark .fi-sidebar-item-active .fi-sidebar-item-button { background:rgba(224,96,58,.15) !important; }
+
+/* Topbar */
+.fi-topbar > nav { background:rgba(255,255,255,.85) !important; backdrop-filter: blur(10px); box-shadow:none !important; border-bottom:1px solid var(--ghc-line); }
+.dark .fi-topbar > nav { background:rgba(26,23,22,.85) !important; border-color:rgba(255,255,255,.06); }
+
+/* Kartu & tabel datar, sudut bulat */
+.fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat, .fi-wi-chart > section, .fi-fo-repeater-item, .fi-in-repeatable-item {
+    border-radius:1.1rem !important; box-shadow:none !important; --tw-ring-color: var(--ghc-line) !important;
+}
+.fi-wi-stats-overview-stat-value { font-family:inherit !important; font-weight:700 !important; letter-spacing:-.02em; }
+.fi-wi-stats-overview-stat-label { color:var(--ghc-muted) !important; }
+.fi-ta-header-cell { background:#faf9f7; font-size:.72rem !important; text-transform:uppercase; letter-spacing:.05em; color:var(--ghc-muted); }
+.dark .fi-ta-header-cell { background:rgba(255,255,255,.02); }
+.fi-ta-row:hover { background:#fdf6f2 !important; }
+.dark .fi-ta-row:hover { background:rgba(224,96,58,.06) !important; }
+
+/* Kontrol */
+.fi-btn { border-radius:.7rem !important; font-weight:600 !important; }
+.fi-badge { border-radius:999px !important; }
+.fi-input-wrp { border-radius:.7rem !important; }
+.fi-modal-window { border-radius:1.25rem !important; }
+.fi-tabs { border-radius:999px !important; }
+
+/* Login: coklat tua + panel kanan */
+.fi-simple-layout { background: radial-gradient(900px 500px at 0% 0%, rgba(224,96,58,.25), transparent 60%), var(--ghc-brown) !important; }
+.fi-simple-main { border-radius:1.5rem !important; box-shadow:0 30px 80px -20px rgba(0,0,0,.5) !important; }
+.fi-simple-main .ghc-brand { justify-content:center; }
+
+/* ===== Kasir (POS) ===== */
+.ghc-pos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,300px); gap:1.25rem; align-items:start; }
+.ghc-pos__menu { display:grid; gap:1rem; min-width:0; }
+.ghc-pos__filters { min-width:0; }
+.ghc-chips { display:flex; flex-wrap:wrap; gap:.4rem; }
+.ghc-chip { padding:.45rem .9rem; border-radius:999px; border:1px solid var(--ghc-line); background:#fff; font-size:.85rem; font-weight:600; color:#6b625a; }
+.ghc-chip.is-active { background:var(--ghc-accent); border-color:var(--ghc-accent); color:#fff; }
+.dark .ghc-chip { background:#1f1b19; border-color:rgba(255,255,255,.08); color:#d6d0ca; }
+.ghc-pos__filters { display:flex; flex-wrap:wrap; gap:.75rem; justify-content:space-between; align-items:center; }
+.ghc-pos__grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:.75rem; }
+.ghc-pos__item { position:relative; text-align:left; display:grid; gap:.2rem; padding:1rem; background:#fff; border:1px solid var(--ghc-line); border-radius:1rem; transition:border-color .12s, transform .12s; }
+.ghc-pos__item:hover { border-color:var(--ghc-accent); transform:translateY(-1px); }
+.ghc-pos__item.is-picked { border-color:var(--ghc-accent); background:#fff8f4; }
+.dark .ghc-pos__item { background:#1f1b19; border-color:rgba(255,255,255,.08); }
+.ghc-pos__item strong { font-size:.92rem; }
+.ghc-pos__cat { font-size:.7rem; color:var(--ghc-muted); }
+.ghc-pos__price { font-size:.85rem; color:var(--ghc-accent); font-weight:700; }
+.ghc-pos__qty { position:absolute; top:.6rem; right:.6rem; min-width:1.5rem; height:1.5rem; display:grid; place-items:center; border-radius:999px; background:var(--ghc-accent); color:#fff; font-size:.75rem; font-weight:700; }
+.ghc-pos__cart { position:sticky; top:5rem; }
+.ghc-muted { color:var(--ghc-muted); font-size:.9rem; }
+.ghc-err { color:#c2410c; font-size:.8rem; }
+.ghc-pos__lines { display:grid; gap:.75rem; padding-bottom:1rem; border-bottom:1px dashed var(--ghc-line); }
+.ghc-pos__lines li { display:flex; justify-content:space-between; align-items:center; gap:.5rem; font-size:.9rem; }
+.ghc-pos__lines small { display:block; color:var(--ghc-muted); font-size:.78rem; }
+.ghc-pos__stepper { display:inline-flex; align-items:center; gap:.5rem; }
+.ghc-pos__stepper button { width:1.8rem; height:1.8rem; border-radius:.5rem; border:1px solid var(--ghc-line); color:var(--ghc-accent); font-weight:700; }
+.ghc-pos__form { display:grid; gap:.6rem; margin-top:1rem; }
+.ghc-pos__row { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.ghc-pos__total { display:flex; justify-content:space-between; align-items:center; margin-top:1rem; font-size:1rem; }
+.ghc-pos__total strong { font-size:1.4rem; }
+.ghc-pos__change { margin-top:.4rem; padding:.6rem .8rem; border-radius:.7rem; background:#e6f4ea; color:#1f5130; font-size:.9rem; display:flex; justify-content:space-between; }
+.ghc-pos__actions { display:grid; grid-template-columns:1fr 2fr; gap:.6rem; margin-top:1rem; }
+.ghc-pos__waiting { display:grid; gap:.6rem; }
+.ghc-pos__wait { display:grid; grid-template-columns:1fr auto auto; gap:1rem; align-items:center; padding:.7rem .9rem; border:1px solid var(--ghc-line); border-radius:.8rem; }
+.ghc-pos__wait small { display:block; color:var(--ghc-muted); font-size:.78rem; }
+@media (max-width: 860px) { .ghc-pos { grid-template-columns:1fr; } .ghc-pos__cart { position:static; } }
+
+/* ===== Laporan ===== */
+.ghc-report__bar { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; align-items:center; }
+.ghc-report__presets, .ghc-report__dates { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.ghc-report__stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.ghc-big { font-size:1.6rem; font-weight:700; letter-spacing:-.02em; margin:.2rem 0; }
+.ghc-report__grid { display:grid; grid-template-columns:1.3fr 1fr; gap:1rem; align-items:start; }
+.ghc-report__side { display:grid; gap:1rem; }
+.ghc-table { width:100%; font-size:.88rem; border-collapse:collapse; }
+.ghc-table th { text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--ghc-muted); padding:.5rem 0; }
+.ghc-table td { padding:.6rem 0; border-top:1px solid var(--ghc-line); }
+.ghc-table td:last-child, .ghc-table th:last-child { text-align:right; }
+@media (max-width: 1000px) { .ghc-report__stats, .ghc-report__grid { grid-template-columns:1fr; } }
+
+/* ===== Antrean ===== */
+.ghc-queue { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; align-items:start; }
+.ghc-queue__col { background:#fff; border:1px solid var(--ghc-line); border-radius:1.1rem; padding:.9rem; display:grid; gap:.75rem; }
+.dark .ghc-queue__col { background:#1a1716; border-color:rgba(255,255,255,.06); }
+.ghc-queue__col header { display:flex; justify-content:space-between; align-items:center; font-weight:700; padding:.2rem .3rem; }
+.ghc-queue__col header b { min-width:1.6rem; height:1.6rem; display:grid; place-items:center; border-radius:999px; background:#f1efec; font-size:.8rem; }
+.ghc-queue__col--paid header b { background:#fff4e0; color:#a15c00; }
+.ghc-queue__col--processing header b { background:#fbefe9; color:var(--ghc-accent); }
+.ghc-queue__col--ready header b { background:#e6f4ea; color:#1f5130; }
+.ghc-queue__card { border:1px solid var(--ghc-line); border-radius:.9rem; padding:.85rem; display:grid; gap:.45rem; background:var(--ghc-bg); }
+.dark .ghc-queue__card { background:#221e1c; border-color:rgba(255,255,255,.06); }
+.ghc-queue__top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.25rem .5rem; }
+.ghc-queue__top strong { white-space:nowrap; font-size:1rem; }
+.ghc-queue__top small, .ghc-queue__who { color:var(--ghc-muted); font-size:.8rem; }
+.ghc-queue__card ul { display:grid; gap:.2rem; font-size:.9rem; }
+.ghc-queue__card em { color:var(--ghc-muted); font-size:.8rem; }
+.ghc-queue__note { font-size:.82rem; background:#fff8e6; padding:.4rem .6rem; border-radius:.5rem; }
+.ghc-queue__empty { text-align:center; color:var(--ghc-muted); font-size:.85rem; padding:1.5rem 0; }
+@media (max-width: 900px) { .ghc-queue { grid-template-columns:1fr; } }

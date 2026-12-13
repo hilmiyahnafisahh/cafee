@@ -1,56 +1,61 @@
-# Panduan Hosting Kopi Senja (cPanel / shared hosting)
+# Panduan Hosting Giant Hope Coffee (cPanel / shared hosting)
 
-Syarat hosting: **PHP 8.2 atau lebih baru**, MySQL/MariaDB, ekstensi `intl`, `gd`, `zip`, `pdo_mysql`, `mbstring`, `fileinfo`.
+Hosting yang dipakai harus punya **PHP 8.2 atau lebih baru** dan MySQL/MariaDB, plus ekstensi `intl`, `gd`, `zip`, `pdo_mysql`, `mbstring` dan `fileinfo`.
+Untuk masa uji coba gratis, InfinityFree cukup. Untuk dipakai sungguhan, pindah ke hosting lokal murah (sekitar Rp10–20 rb/bulan).
 
-## 1. Buat database
-cPanel → **MySQL Databases**: buat database, buat user, lalu beri user **All Privileges** ke database itu. Catat nama database, user, dan password.
-
-## 2. Impor data
-cPanel → **phpMyAdmin** → pilih database tadi → tab **Import** → pilih `hosting/database.sql` → **Go**.
-
-## 3. Upload aplikasi
-cPanel → **File Manager** → masuk ke `public_html` → upload `hosting/kopi-senja.zip` → **Extract**.
-Isi zip harus langsung berada di `public_html` (ada `app`, `public`, `vendor`, `.htaccess`, `.env`).
-Aktifkan **Settings → Show Hidden Files** agar `.env` terlihat.
-
-Kalau hosting mengizinkan mengubah *document root* domain, arahkan ke folder `public`.
-
-## 4. Isi file `.env`
-Ubah baris ini saja:
+## 1. Siapkan di komputer
+Jalankan perintah ini di folder proyek, dengan database MySQL lokal sudah dibuat:
 
 ```
+composer install --no-dev --optimize-autoloader
+php artisan migrate --seed
+php artisan storage:link
+```
+
+Setelah itu, ekspor database dari phpMyAdmin lokal (tab **Export** → SQL).
+Seeder menulis password acak setiap akun ke `AKUN-LOGIN.txt`. File ini tetap di komputer dan **jangan diupload**.
+
+## 2. Buat database di hosting
+Buka cPanel → **MySQL Databases**. Buat database dan user, lalu beri user itu **All Privileges** ke database tersebut.
+Setelah itu buka **phpMyAdmin**, pilih database tadi, masuk ke tab **Import**, lalu pilih file SQL hasil ekspor.
+
+## 3. Upload aplikasi
+Zip seluruh folder proyek **kecuali** `node_modules`, `tests`, `AKUN-LOGIN.txt` dan `.git`.
+Upload zip ke `public_html` lewat File Manager, lalu Extract.
+Kalau hosting mengizinkan mengubah *document root*, arahkan ke folder `public`.
+Kalau tidak bisa, pindahkan isi folder `public` ke `public_html`, lalu sesuaikan path di `index.php`.
+
+## 4. Isi file `.env`
+```
+APP_NAME="Giant Hope Coffee"
+APP_ENV=production
+APP_DEBUG=false
 APP_URL=https://domainkamu.com
 DB_DATABASE=nama_database
 DB_USERNAME=user_database
 DB_PASSWORD=password_database
 ```
 
-Jangan ubah `APP_KEY`, dan biarkan `APP_DEBUG=false`.
-
-## 5. Set versi PHP dan SSL
-cPanel → **Select PHP Version** → 8.2 atau lebih baru. Aktifkan SSL (AutoSSL / Let's Encrypt).
-
-## 6. Selesai
-| Halaman | Alamat |
+## 5. Alamat halaman
+| Siapa | Alamat |
 |---|---|
-| Halaman depan | `https://domainkamu.com` |
-| Pelanggan | `/pelanggan/login` |
-| Kasir | `/kasir/login` |
-| Admin | `/admin` |
+| Pengunjung | `/`, lalu **Pesan online** di `/pesan` |
+| Semua akun login | `/login` (otomatis diarahkan sesuai peran) |
+| Owner | `/admin` |
+| Karyawan | `/staff` |
 
-Akun admin dan kasir ada di `AKUN-LOGIN.txt` (di komputermu, **jangan diupload**). Ganti password lewat Admin → Karyawan setelah online.
+Setelah online, ganti password lewat Owner → Pengguna.
 
 ## Opsional
+**QRIS (Midtrans):** isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` di `.env`.
+Untuk menerima uang asli, set juga `MIDTRANS_IS_PRODUCTION=true`.
+Di dashboard Midtrans, isi *Payment Notification URL* dengan `https://domainkamu.com/webhook/midtrans`.
+Selama key kosong, pelanggan hanya bisa bayar tunai di kasir.
 
-**QRIS (Midtrans)** — isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` di `.env`. Untuk uang asli set `MIDTRANS_IS_PRODUCTION=true`.
-Di dashboard Midtrans, isi *Payment Notification URL*: `https://domainkamu.com/api/midtrans/callback`.
-Selama key kosong, pelanggan hanya bisa bayar tunai.
-
-**Email invoice** — ganti `MAIL_MAILER=smtp` lalu isi `MAIL_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD` dari akun email hosting.
-
-**Analisis AI** — isi `GEMINI_API_KEY`.
+**Cron (jika tersedia):** `* * * * * php /path/artisan schedule:run`.
+Tanpa cron, pesanan kedaluwarsa tetap dibatalkan otomatis saat ada orang membuka web.
 
 ## Kalau ada masalah
-- **Error 500**: cek versi PHP, isi `.env`, dan pastikan folder `storage` serta `bootstrap/cache` bisa ditulis (permission 775). Detail error ada di `storage/logs/laravel.log`.
-- **Halaman 404 selain beranda**: file `.htaccess` belum ikut terupload.
-- Aplikasi harus dipasang di **root domain atau subdomain**, bukan di subfolder.
+- **Error 500:** cek versi PHP dan isi `.env`. Pastikan `storage` dan `bootstrap/cache` bisa ditulis (775). Lihat detailnya di `storage/logs/laravel.log`.
+- **Foto menu tidak muncul:** jalankan `php artisan storage:link`, atau buat symlink `public/storage` ke `storage/app/public`.
+- **Halaman 404 selain beranda:** `.htaccess` belum ikut terupload.

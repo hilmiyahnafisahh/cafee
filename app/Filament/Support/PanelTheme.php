@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Filament\Support;
+
+use Filament\Panel;
+use Filament\Support\Colors\Color;
+use Filament\Support\Enums\MaxWidth;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\HtmlString;
+
+/** Tampilan bersama panel owner & karyawan. CSS tambahan ada di public/css/panel.css (tanpa build npm). */
+class PanelTheme
+{
+    public static function apply(Panel $panel, string $role): Panel
+    {
+        return $panel
+            ->brandLogo(fn () => view('filament.brand.logo', ['role' => $role]))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('favicon.svg'))
+            ->font('Plus Jakarta Sans')
+            ->colors([
+                'primary' => Color::hex('#e0603a'),
+                'gray' => Color::Stone,
+                'success' => Color::Emerald,
+                'warning' => Color::Amber,
+                'danger' => Color::Rose,
+                'info' => Color::Sky,
+            ])
+            ->darkMode(true)
+            ->spa()
+            ->maxContentWidth(MaxWidth::Full)
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
+            ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString(
+                '<link rel="stylesheet" href="'.asset('css/panel.css').'?v=11">'
+            ));
+    }
+}

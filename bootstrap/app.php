@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthController;
+use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,13 +14,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->redirectGuestsTo('/admin/login');
+        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectUsersTo(fn ($request) => AuthController::homeFor($request->user()));
 
         $middleware->alias([
-            'admin'             => \App\Http\Middleware\EnsureAdmin::class,
-            'kasir.session'     => \App\Http\Middleware\KasirSessionMiddleware::class,
-            'pelanggan.session' => \App\Http\Middleware\PelangganSessionMiddleware::class,
+            'role' => EnsureRole::class,
         ]);
+
+        // Webhook Midtrans diverifikasi lewat signature, bukan CSRF.
+        $middleware->validateCsrfTokens(except: ['webhook/midtrans']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
