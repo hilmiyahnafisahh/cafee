@@ -4,8 +4,8 @@ namespace App\Filament\Staff\Widgets;
 
 use App\Filament\Staff\Pages\Cashier;
 use App\Filament\Staff\Pages\MyAttendance;
+use App\Filament\Staff\Pages\OrderQueue;
 use App\Filament\Staff\Resources\IngredientResource;
-use App\Filament\Staff\Resources\OrderResource;
 use App\Models\Attendance;
 use App\Models\Ingredient;
 use App\Models\Order;
@@ -34,8 +34,8 @@ class TodayOverview extends BaseWidget
             Stat::make('Menunggu bayar di kasir', (string) $waitingCash)->description('Pesanan online bayar tunai')
                 ->color($waitingCash ? 'warning' : 'gray')->url(Cashier::getUrl()),
             Stat::make('Perlu dibuat', (string) $toMake)->description('Sudah dibayar / sedang dibuat')
-                ->color($toMake ? 'primary' : 'gray')->url(OrderResource::getUrl()),
-            Stat::make('Siap diambil', (string) $ready)->color($ready ? 'success' : 'gray')->url(OrderResource::getUrl()),
+                ->color($toMake ? 'primary' : 'gray')->url(OrderQueue::getUrl()),
+            Stat::make('Siap diambil', (string) $ready)->color($ready ? 'success' : 'gray')->url(OrderQueue::getUrl()),
             Stat::make('Stok menipis', (string) $low)->description('Ajukan pembelian jika perlu')
                 ->color($low ? 'danger' : 'gray')->url(IngredientResource::getUrl()),
         ];

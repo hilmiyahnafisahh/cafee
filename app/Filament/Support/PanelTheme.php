@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use Filament\Navigation\MenuItem;
 use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\MaxWidth;
@@ -25,6 +26,9 @@ class PanelTheme
                 'warning' => Color::Amber,
                 'danger' => Color::Rose,
                 'info' => Color::Sky,
+            ])
+            ->userMenuItems([
+                MenuItem::make()->label('Lihat website')->icon('heroicon-o-globe-alt')->url('/'),
             ])
             ->darkMode(true)
             ->spa()
