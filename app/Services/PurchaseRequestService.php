@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Filament\Resources\PurchaseRequestResource;
+use App\Filament\Staff\Resources\PurchaseRequestResource as StaffPurchaseRequestResource;
 use App\Models\ActivityLog;
 use App\Models\Expense;
 use App\Models\PurchaseRequest;
 use App\Models\User;
+use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +23,7 @@ class PurchaseRequestService
 
         $request->update(['status' => 'approved', 'approver_id' => $owner->id, 'approved_at' => now()]);
         ActivityLog::record('purchase_request.approved', $request);
-        $this->notify($request->requester, 'Pengajuan '.$request->code.' disetujui', 'Silakan belanja, lalu input harga asli & foto nota.', 'success');
+        $this->notify($request->requester, 'Pengajuan '.$request->code.' disetujui', 'Silakan belanja, lalu input harga asli & foto nota.', 'success', $request);
 
         return $request;
     }
@@ -51,7 +54,7 @@ class PurchaseRequestService
 
         $request->update(['status' => 'rejected', 'approver_id' => $owner->id, 'reject_reason' => $reason]);
         ActivityLog::record('purchase_request.rejected', $request, ['reason' => $reason]);
-        $this->notify($request->requester, 'Pengajuan '.$request->code.' ditolak', $reason, 'danger');
+        $this->notify($request->requester, 'Pengajuan '.$request->code.' ditolak', $reason, 'danger', $request);
 
         return $request;
     }
@@ -114,15 +117,22 @@ class PurchaseRequestService
             return;
         }
         foreach (User::query()->where('role', User::ROLE_OWNER)->where('is_active', true)->get() as $owner) {
-            $this->notify($owner, 'Pengajuan baru '.$request->code, $request->requester->name.' · Rp '.number_format($request->total_estimate, 0, ',', '.'), 'warning');
+            $this->notify($owner, 'Pengajuan baru '.$request->code, $request->requester->name.' · Rp '.number_format($request->total_estimate, 0, ',', '.'), 'warning', $request);
         }
     }
 
-    private function notify(?User $user, string $title, string $body, string $status): void
+    private function notify(?User $user, string $title, string $body, string $status, PurchaseRequest $request): void
     {
-        if ($user) {
-            Notification::make()->title($title)->body($body)->status($status)->sendToDatabase($user);
+        if (! $user) {
+            return;
         }
+        $url = $user->isOwner()
+            ? PurchaseRequestResource::getUrl('view', ['record' => $request], false, 'admin')
+            : StaffPurchaseRequestResource::getUrl('view', ['record' => $request], false, 'staff');
+
+        Notification::make()->title($title)->body($body)->status($status)
+            ->actions([Action::make('view')->label('Lihat')->button()->url($url)->markAsRead()])
+            ->sendToDatabase($user);
     }
 
     private function guard(PurchaseRequest $request, string $expected, User $owner): void

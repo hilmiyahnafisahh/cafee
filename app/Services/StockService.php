@@ -2,10 +2,13 @@
 
 namespace App\Services;
 
+use App\Filament\Resources\IngredientResource;
+use App\Filament\Staff\Resources\IngredientResource as StaffIngredientResource;
 use App\Models\ActivityLog;
 use App\Models\Ingredient;
 use App\Models\StockMovement;
 use App\Models\User;
+use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -63,11 +66,18 @@ class StockService
     {
         $recipients = User::query()->whereIn('role', [User::ROLE_OWNER, User::ROLE_EMPLOYEE])->where('is_active', true)->get();
 
-        Notification::make()
-            ->title('Stok '.$ingredient->name.' menipis')
-            ->body('Sisa '.rtrim(rtrim(number_format((float) $ingredient->stock, 2, ',', '.'), '0'), ',').' '.$ingredient->unit.'. Ajukan pembelian jika perlu.')
-            ->warning()
-            ->icon('heroicon-o-exclamation-triangle')
-            ->sendToDatabase($recipients);
+        foreach ($recipients as $recipient) {
+            $url = $recipient->isOwner()
+                ? IngredientResource::getUrl('index', [], false, 'admin')
+                : StaffIngredientResource::getUrl('index', [], false, 'staff');
+
+            Notification::make()
+                ->title('Stok '.$ingredient->name.' menipis')
+                ->body('Sisa '.rtrim(rtrim(number_format((float) $ingredient->stock, 2, ',', '.'), '0'), ',').' '.$ingredient->unit.'. Ajukan pembelian jika perlu.')
+                ->warning()
+                ->icon('heroicon-o-exclamation-triangle')
+                ->actions([Action::make('view')->label('Lihat stok')->button()->url($url)->markAsRead()])
+            ->sendToDatabase($recipient);
+        }
     }
 }
