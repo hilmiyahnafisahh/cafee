@@ -37,6 +37,13 @@ class Shop extends Component
     {
         $this->cart = session('cart', []);
         $this->pruneCart();
+
+        // Tombol "+" / "pesan sekarang" di beranda membawa menu pilihan ke keranjang.
+        if ($id = (int) request()->query('tambah')) {
+            $this->add($id);
+            // Buang ?tambah supaya muat ulang halaman tidak menambah lagi.
+            $this->redirectRoute('shop');
+        }
     }
 
     public function add(int $menuId): void

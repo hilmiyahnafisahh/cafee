@@ -6,6 +6,7 @@
     $rp = fn ($v) => 'Rp '.number_format($v, 0, ',', '.');
     $featured = $categories->first()?->menus->values() ?? collect();
     $featuredJson = $featured->map(fn ($m) => [
+        'url' => route('shop', ['tambah' => $m->id]),
         'name' => $m->name,
         'desc' => $m->description,
         'price' => $rp($m->price),
@@ -58,7 +59,7 @@
             <div class="hero__panel">
                 <span class="hero__panel-label">harga</span>
                 <strong id="f-price">{{ $first['price'] ?? '' }}</strong>
-                <a href="{{ route('shop') }}" class="btn-order">pesan sekarang — <span id="f-price2">{{ $first['price'] ?? '' }}</span></a>
+                <a href="{{ $first['url'] ?? route('shop') }}" id="f-order" class="btn-order">pesan sekarang — <span id="f-price2">{{ $first['price'] ?? '' }}</span></a>
             </div>
         </div>
 
@@ -106,7 +107,7 @@
                         <h3>{{ $menu->name }}</h3>
                         <div class="card__foot">
                             <strong>{{ $rp($menu->price) }}</strong>
-                            <a href="{{ route('shop') }}" class="plus" title="Pesan">+</a>
+                            <a href="{{ route('shop', ['tambah' => $menu->id]) }}" class="plus" title="Tambah {{ $menu->name }} ke keranjang" aria-label="Tambah {{ $menu->name }} ke keranjang">+</a>
                         </div>
                     </article>
                 @endforeach
@@ -154,6 +155,7 @@
             $('f-desc').textContent = m.desc || '';
             $('f-price').textContent = m.price;
             $('f-price2').textContent = m.price;
+            $('f-order').href = m.url;
             $('f-ingredients').innerHTML = m.ingredients.map(i => `<span>${i.replace(/</g, '&lt;')}</span>`).join('');
             $('f-img').hidden = !m.image;
             document.querySelector('.papercup').hidden = !!m.image;
