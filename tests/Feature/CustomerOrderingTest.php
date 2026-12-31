@@ -188,4 +188,27 @@ class CustomerOrderingTest extends TestCase
 
         $this->assertSame(1, $owner->notifications()->count());
     }
+
+    public function test_home_add_button_puts_menu_in_cart(): void
+    {
+        $menu = Menu::query()->where('is_available', true)->firstOrFail();
+
+        $this->get('/')->assertSee(route('shop', ['tambah' => $menu->id]));
+        $this->get(route('shop', ['tambah' => $menu->id]))->assertRedirect(route('shop'));
+
+        $this->assertSame(1, session('cart')[$menu->id]['qty']);
+    }
+
+    public function test_low_stock_notification_links_to_the_recipient_panel(): void
+    {
+        $ingredient = Ingredient::query()->firstOrFail();
+        $ingredient->update(['stock' => $ingredient->min_stock + 1]);
+
+        app(StockService::class)->move($ingredient, 'out', 1, 'uji');
+
+        foreach ([User::ROLE_OWNER => '/admin/ingredients', User::ROLE_EMPLOYEE => '/staff/ingredients'] as $role => $url) {
+            $data = User::query()->where('role', $role)->firstOrFail()->notifications()->firstOrFail()->data;
+            $this->assertSame($url, $data['actions'][0]['url']);
+        }
+    }
 }
