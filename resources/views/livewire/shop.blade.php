@@ -25,7 +25,7 @@
                     <span class="card__cat">{{ $menu->category->name }}</span>
                     <div class="card__img">
                         @if ($menu->image)
-                            <img src="{{ asset('storage/'.$menu->image) }}" alt="{{ $menu->name }}" loading="lazy">
+                            <img src="{{ asset('storage/'.$menu->image) }}" alt="{{ $menu->name }}" width="600" height="450" loading="lazy" decoding="async">
                         @else
                             <span class="mini-cup"><span></span></span>
                         @endif

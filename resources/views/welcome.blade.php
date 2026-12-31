@@ -23,8 +23,9 @@
     <title>{{ $name }} — {{ $s['cafe_tagline'] ?? '' }}</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fraunces:600,700,800|plus-jakarta-sans:400,500,600,700,800" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=7">
+    <link href="https://fonts.bunny.net/css?family=fraunces:700,800|plus-jakarta-sans:400,600,700,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
+    <script src="{{ asset('js/effects.js') }}?v={{ filemtime(public_path('js/effects.js')) }}" defer></script>
 </head>
 <body>
     <header class="nav wrap">
@@ -93,11 +94,11 @@
         <div class="grid">
             @foreach ($categories as $category)
                 @foreach ($category->menus as $menu)
-                    <article class="card" data-cat="cat-{{ $category->id }}">
+                    <article class="card" data-tilt data-cat="cat-{{ $category->id }}">
                         <span class="card__cat">{{ $category->name }}</span>
                         <div class="card__img">
                             @if ($menu->image)
-                                <img src="{{ asset('storage/'.$menu->image) }}" alt="{{ $menu->name }}" loading="lazy">
+                                <img src="{{ asset('storage/'.$menu->image) }}" alt="{{ $menu->name }}" width="600" height="450" loading="lazy" decoding="async">
                             @else
                                 <span class="mini-cup"><span></span></span>
                             @endif

@@ -33,7 +33,7 @@ class MenuResource extends Resource
                 Forms\Components\TextInput::make('price')->label('Harga')->prefix('Rp')->numeric()->required()->minValue(0)->maxValue(10_000_000),
                 Forms\Components\Toggle::make('is_available')->label('Tersedia')->default(true)->inline(false),
                 Forms\Components\Textarea::make('description')->label('Deskripsi')->maxLength(500)->columnSpanFull(),
-                Forms\Components\FileUpload::make('image')->label('Foto')->image()->directory('menus')->maxSize(2048)
+                Forms\Components\FileUpload::make('image')->label('Foto')->image()->directory('menus')->imageResizeMode('contain')->imageResizeTargetWidth('800')->imageResizeTargetHeight('800')->imageResizeUpscale(false)->maxSize(2048)
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->columnSpanFull(),
             ]),
             Forms\Components\Section::make('Resep (bahan per 1 porsi)')

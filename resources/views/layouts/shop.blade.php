@@ -6,8 +6,9 @@
     <title>{{ $title ?? 'Pesan' }} · Giant Hope Coffee</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fraunces:600,700,800|plus-jakarta-sans:400,500,600,700,800" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=7">
+    <link href="https://fonts.bunny.net/css?family=fraunces:700,800|plus-jakarta-sans:400,600,700,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
+    <script src="{{ asset('js/effects.js') }}?v={{ filemtime(public_path('js/effects.js')) }}" defer></script>
 </head>
 <body class="app">
     @include('partials.nav')
