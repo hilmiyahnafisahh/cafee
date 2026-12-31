@@ -46,11 +46,6 @@ DB_PASSWORD=password_database
 
 Setelah online, ganti password lewat Owner → Pengguna.
 
-## Memperbarui situs yang sudah online
-Upload file yang berubah dengan struktur folder yang sama. Untuk pembaruan tampilan, itu meliputi `public/css`, `public/js/effects.js`, `public/.htaccess`, `resources/views` dan `app`.
-Setelah upload, hapus isi `storage/framework/views` supaya tampilan lama tidak tersimpan.
-Jangan jalankan ulang seeder di situs yang sudah dipakai, karena password akun awal akan diganti.
-
 ## Opsional
 **QRIS (Midtrans):** isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` di `.env`.
 Untuk menerima uang asli, set juga `MIDTRANS_IS_PRODUCTION=true`.
