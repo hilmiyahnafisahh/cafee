@@ -27,7 +27,7 @@ class StaffPanelProvider extends PanelProvider
             ->id('staff')
             ->path('staff')
             ->login()
-            ->brandName('Giant Hope Coffee')
+            ->brandName('Kopi Senja')
             ->databaseNotifications()
             ->navigationGroups([
                 NavigationGroup::make('Transaksi'),

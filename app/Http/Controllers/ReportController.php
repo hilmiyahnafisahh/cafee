@@ -19,7 +19,7 @@ class ReportController extends Controller
 
         $r = $reports->summary(Carbon::parse($data['from']), Carbon::parse($data['to']));
 
-        return Pdf::loadView('pdf.report', ['r' => $r, 'cafe' => Setting::get('cafe_name', 'Giant Hope Coffee')])
+        return Pdf::loadView('pdf.report', ['r' => $r, 'cafe' => Setting::get('cafe_name', 'Kopi Senja')])
             ->setPaper('a4')
             ->stream("laporan-{$data['from']}-{$data['to']}.pdf");
     }

@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Giant Hope Coffee')
+            ->brandName('Kopi Senja')
             ->databaseNotifications()
             ->databaseNotificationsPolling('30s')
             ->navigationGroups([

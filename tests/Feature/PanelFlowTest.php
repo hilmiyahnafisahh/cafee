@@ -32,7 +32,7 @@ class PanelFlowTest extends TestCase
     public function test_employee_submits_owner_approves_employee_completes(): void
     {
         Storage::fake('public');
-        $employee = User::where('email', 'barista1@gianthope.test')->first();
+        $employee = User::where('email', 'barista1@kopisenja.test')->first();
         $owner = User::where('role', 'owner')->first();
         $milk = Ingredient::where('name', 'Susu Full Cream')->first();
         $before = (float) $milk->stock;

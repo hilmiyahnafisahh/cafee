@@ -1,11 +1,11 @@
-/* ===== Giant Hope Coffee — tema panel POS terang ===== */
+/* ===== Kopi Senja — tema panel POS terang ===== */
 :root { --ghc-bg:#f5f4f1; --ghc-ink:#2b1a10; --ghc-muted:#8b8178; --ghc-line:#ece8e3; --ghc-accent:#e0603a; --ghc-brown:#4a2c17; --ghc-green:#1f5130; }
 
 .fi-body { background: var(--ghc-bg) !important; }
 .dark .fi-body { background: #121010 !important; }
 .fi-header-heading { font-weight: 700; letter-spacing: -.02em; }
 
-/* Brand: lingkaran abu-abu seperti logo GHC */
+/* Brand: lingkaran abu-abu seperti logo cafe */
 .ghc-brand { display:flex; align-items:center; gap:.65rem; white-space:nowrap; }
 .ghc-brand__mark { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:999px; background:#6b6b6b; color:#fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
 .ghc-brand__mark svg { width:1.15rem; height:1.15rem; }

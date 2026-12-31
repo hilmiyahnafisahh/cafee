@@ -28,7 +28,7 @@ class CustomerOrderingTest extends TestCase
 
     public function test_public_pages_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Giant Hope');
+        $this->get('/')->assertOk()->assertSee('Kopi Senja');
         $this->get('/pesan')->assertOk()->assertSee('Mau ngopi apa hari ini?');
         $this->get('/login')->assertOk();
         $this->get('/daftar')->assertOk();

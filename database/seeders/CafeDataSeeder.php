@@ -9,7 +9,7 @@ use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
 /**
- * DATA CONTOH Giant Hope Coffee.
+ * DATA CONTOH Kopi Senja.
  * Semua nilai di sini adalah perkiraan awal dan WAJIB dicek/diubah owner
  * lewat panel /admin (Pengaturan Cafe, Menu, Bahan Baku, Resep).
  */
@@ -17,14 +17,13 @@ class CafeDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // Sumber: bio Instagram @gianthopecoffee.kds (Des 2026). Alamat & kontak tetap dicek owner.
         foreach ([
-            'cafe_name' => 'Giant Hope Coffee',
+            'cafe_name' => 'Kopi Senja',
             'cafe_tagline' => 'Pengen ngopi? Kesini aja!',
             'cafe_address' => 'Kudus, Jawa Tengah (alamat lengkap menunggu konfirmasi owner)',
             'cafe_phone' => '(nomor menunggu konfirmasi owner)',
-            'cafe_instagram' => '@gianthopecoffee.kds',
-            'cafe_maps_url' => 'https://maps.app.goo.gl/ajfY2BnjdwJtVKZT9',
+            'cafe_instagram' => '',
+            'cafe_maps_url' => '',
             'opening_hours' => "Senin: Libur\nSelasa–Kamis: 11.00–21.00\nJumat: 14.00–22.00\nSabtu–Minggu: 11.00–21.00",
             'late_tolerance_minutes' => '15',
             'payment_expiry_minutes' => '15',

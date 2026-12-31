@@ -16,13 +16,13 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $accounts = [
-            ['Owner Giant Hope', 'owner@gianthope.test', User::ROLE_OWNER, 'SEED_OWNER_PASSWORD', null],
-            ['Barista Satu', 'barista1@gianthope.test', User::ROLE_EMPLOYEE, 'SEED_EMPLOYEE_PASSWORD', ['Barista', '07:00', '15:00', 2500000]],
-            ['Kasir Satu', 'kasir1@gianthope.test', User::ROLE_EMPLOYEE, 'SEED_EMPLOYEE_PASSWORD', ['Kasir', '14:00', '22:00', 2300000]],
-            ['Customer Demo', 'customer@gianthope.test', User::ROLE_CUSTOMER, 'SEED_CUSTOMER_PASSWORD', null],
+            ['Owner Kopi Senja', 'owner@kopisenja.test', User::ROLE_OWNER, 'SEED_OWNER_PASSWORD', null],
+            ['Barista Satu', 'barista1@kopisenja.test', User::ROLE_EMPLOYEE, 'SEED_EMPLOYEE_PASSWORD', ['Barista', '07:00', '15:00', 2500000]],
+            ['Kasir Satu', 'kasir1@kopisenja.test', User::ROLE_EMPLOYEE, 'SEED_EMPLOYEE_PASSWORD', ['Kasir', '14:00', '22:00', 2300000]],
+            ['Customer Demo', 'customer@kopisenja.test', User::ROLE_CUSTOMER, 'SEED_CUSTOMER_PASSWORD', null],
         ];
 
-        $lines = ['Akun login Giant Hope Coffee (dibuat '.now()->format('d-m-Y H:i').')', ''];
+        $lines = ['Akun login Kopi Senja (dibuat '.now()->format('d-m-Y H:i').')', ''];
 
         foreach ($accounts as [$name, $email, $role, $envKey, $employee]) {
             $password = env($envKey) ?: Str::password(12, symbols: false);

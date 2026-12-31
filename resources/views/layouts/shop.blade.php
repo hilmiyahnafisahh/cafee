@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Pesan' }} · Giant Hope Coffee</title>
+    <title>{{ $title ?? 'Pesan' }} · Kopi Senja</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=fraunces:700,800|plus-jakarta-sans:400,600,700,800&display=swap" rel="stylesheet">

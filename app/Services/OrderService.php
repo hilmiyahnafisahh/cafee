@@ -91,11 +91,11 @@ class OrderService
         });
     }
 
-    /** Kode pendek & mudah diucapkan di kasir, mis. GHC-7K4QP (tanpa huruf/angka yang mirip). */
+    /** Kode pendek & mudah diucapkan di kasir, mis. KS-7K4QP (tanpa huruf/angka yang mirip). */
     private function newCode(): string
     {
         do {
-            $code = 'GHC-'.collect(range(1, 5))->map(fn () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[random_int(0, 31)])->implode('');
+            $code = 'KS-'.collect(range(1, 5))->map(fn () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[random_int(0, 31)])->implode('');
         } while (Order::query()->where('code', $code)->exists());
 
         return $code;
