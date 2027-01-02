@@ -12,7 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class OrderResource extends Resource
 {
@@ -71,7 +71,13 @@ class OrderResource extends Resource
             ->label($label)->icon($icon)->color($color)->requiresConfirmation()
             ->visible(fn (Order $record) => $record->canTransitionTo($to) && auth()->user()->can('update', $record))
             ->action(function (Order $record) use ($to) {
-                app(OrderService::class)->transition($record, $to);
+                try {
+                    app(OrderService::class)->transition($record, $to);
+                } catch (ValidationException $e) {
+                    Notification::make()->title(collect($e->errors())->flatten()->first())->danger()->send();
+
+                    return;
+                }
                 Notification::make()->title('Status: '.Order::STATUSES[$to])->success()->send();
             });
 
@@ -80,11 +86,13 @@ class OrderResource extends Resource
                 ->requiresConfirmation()
                 ->visible(fn (Order $record) => $record->status === 'pending' && $record->payment?->method === 'cash')
                 ->action(function (Order $record) {
-                    DB::transaction(function () use ($record) {
-                        $record->payment->update(['status' => 'paid', 'paid_at' => now()]);
-                        $record->update(['cashier_id' => auth()->id()]);
-                        app(OrderService::class)->transition($record, 'paid');
-                    });
+                    try {
+                        app(OrderService::class)->receiveCash($record, auth()->user());
+                    } catch (ValidationException $e) {
+                        Notification::make()->title(collect($e->errors())->flatten()->first())->danger()->send();
+
+                        return;
+                    }
                     Notification::make()->title('Pembayaran tunai diterima')->success()->send();
                 }),
             $step('process', 'Proses', 'processing', 'heroicon-o-fire', 'primary'),
