@@ -16,6 +16,9 @@ use Livewire\Component;
 #[Title('Pesan Online')]
 class Shop extends Component
 {
+    /** Batas pesanan belum dibayar per akun, supaya antrean kasir tidak bisa dibanjiri. */
+    private const MAX_PENDING = 5;
+
     public string $category = 'all';
 
     public string $search = '';
@@ -30,8 +33,6 @@ class Shop extends Component
     public string $notes = '';
 
     public string $method = 'cash';
-
-    public bool $cartOpen = false;
 
     public function mount(): void
     {
@@ -61,6 +62,11 @@ class Shop extends Component
         $this->dispatch('toast', message: $menu->name.' masuk keranjang');
     }
 
+    public function resetFilters(): void
+    {
+        $this->reset('category', 'search');
+    }
+
     public function decrement(int $menuId): void
     {
         if (! isset($this->cart[$menuId])) {
@@ -75,9 +81,11 @@ class Shop extends Component
 
     public function updatedCart(): void
     {
-        foreach ($this->cart as $id => $line) {
-            $this->cart[$id]['notes'] = mb_substr((string) ($line['notes'] ?? ''), 0, 100);
-        }
+        // Isi keranjang dikirim dari browser, jadi bentuk dan jumlahnya dirapikan dulu.
+        $this->cart = collect($this->cart)->filter(fn ($line) => is_array($line))->map(fn ($line) => [
+            'qty' => max(1, min(50, (int) (is_scalar($line['qty'] ?? 1) ? $line['qty'] ?? 1 : 1))),
+            'notes' => mb_substr(is_scalar($line['notes'] ?? '') ? (string) ($line['notes'] ?? '') : '', 0, 100),
+        ])->all();
         $this->save();
     }
 
@@ -97,6 +105,12 @@ class Shop extends Component
         }
 
         $this->pruneCart();
+
+        if (Order::query()->where('user_id', auth()->id())->where('status', 'pending')->count() >= self::MAX_PENDING) {
+            $this->addError('cart', 'Kamu masih punya '.self::MAX_PENDING.' pesanan yang belum dibayar. Bayar atau batalkan dulu salah satunya.');
+
+            return null;
+        }
 
         $methods = MidtransService::enabled() ? 'cash,qris' : 'cash';
         $this->validate([
@@ -146,7 +160,7 @@ class Shop extends Component
 
     public function render()
     {
-        $menus = Menu::query()->with('category')->where('is_available', true)
+        $menus = Menu::query()->where('is_available', true)
             ->when($this->category !== 'all', fn ($q) => $q->where('category_id', $this->category))
             ->when($this->search !== '', fn ($q) => $q->where('name', 'like', '%'.$this->search.'%'))
             ->orderBy('name')->get();
@@ -156,7 +170,7 @@ class Shop extends Component
 
         return view('livewire.shop', [
             'categories' => Category::query()->orderBy('sort')->get(),
-            'menus' => $menus,
+            'menus' => $menus->groupBy('category_id'),
             'cartMenus' => $cartMenus,
             'total' => $total,
             'count' => collect($this->cart)->sum('qty'),

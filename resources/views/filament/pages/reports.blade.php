@@ -17,9 +17,9 @@
     </div>
 
     <div class="ghc-report__stats">
-        <x-filament::section><p class="ghc-muted">Omzet</p><p class="ghc-big">{{ $rp($r['revenue']) }}</p><p class="ghc-muted">{{ $r['count'] }} pesanan · rata-rata {{ $rp($r['average']) }}</p></x-filament::section>
+        <x-filament::section><p class="ghc-muted">Omzet</p><p class="ghc-big">{{ $rp($r['revenue']) }}</p><p class="ghc-muted">{{ $r['count'] }} pesanan, rata-rata {{ $rp($r['average']) }}</p></x-filament::section>
         <x-filament::section><p class="ghc-muted">Pengeluaran</p><p class="ghc-big">{{ $rp($r['expense']) }}</p></x-filament::section>
-        <x-filament::section><p class="ghc-muted">Laba kotor</p><p class="ghc-big" style="color: {{ $r['profit'] >= 0 ? '#1f5130' : '#b42318' }}">{{ $rp($r['profit']) }}</p><p class="ghc-muted">omzet − pengeluaran</p></x-filament::section>
+        <x-filament::section><p class="ghc-muted">Laba kotor</p><p class="ghc-big {{ $r['profit'] >= 0 ? 'ghc-good' : 'ghc-bad' }}">{{ $rp($r['profit']) }}</p><p class="ghc-muted">Omzet dikurangi pengeluaran</p></x-filament::section>
     </div>
 
     <div class="ghc-report__grid">

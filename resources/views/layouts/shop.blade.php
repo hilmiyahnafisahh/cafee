@@ -1,26 +1,21 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'Pesan' }} · Kopi Senja</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=fraunces:700,800|plus-jakarta-sans:400,600,700,800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
-    <script src="{{ asset('js/effects.js') }}?v={{ filemtime(public_path('js/effects.js')) }}" defer></script>
+    <title>{{ $title ?? 'Pesan' }} | Kopi Senja</title>
+    @include('partials.head')
 </head>
-<body class="app">
+<body>
     @include('partials.nav')
 
     @if (session('status'))
-        <div class="wrap"><div class="alert">{{ session('status') }}</div></div>
+        <div class="wrap"><div class="note note--good" role="status">{{ session('status') }}</div></div>
     @endif
 
     {{ $slot }}
 
-    <div x-data="{ show: false, msg: '' }"
-         x-on:toast.window="msg = $event.detail.message; show = true; clearTimeout(window.__t); window.__t = setTimeout(() => show = false, 2200)"
-         x-show="show" x-transition class="toast" style="display:none" x-text="msg"></div>
+    <div role="status" aria-live="polite" x-data="{ show: false, msg: '', timer: null }"
+         x-on:toast.window="msg = $event.detail.message; show = true; clearTimeout(timer); timer = setTimeout(() => show = false, 2200)">
+        <div x-show="show" x-cloak x-transition.opacity class="toast" x-text="msg"></div>
+    </div>
 </body>
 </html>
