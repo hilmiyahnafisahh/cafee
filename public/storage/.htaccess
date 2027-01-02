@@ -9,3 +9,5 @@
     Header set X-Content-Type-Options "nosniff"
 </IfModule>
 Options -Indexes
+# Nota lama masih di folder ini; hanya boleh dibuka lewat /nota/{id} setelah login
+RedirectMatch 404 (?i)/storage/receipts(/|$)
