@@ -20,8 +20,8 @@ class PanelTheme
             ->favicon(asset('favicon.svg'))
             ->font('Plus Jakarta Sans')
             ->colors([
-                'primary' => Color::hex('#e0603a'),
-                'gray' => Color::Stone,
+                'primary' => Color::hex('#1d5c6d'),
+                'gray' => Color::Slate,
                 'success' => Color::Emerald,
                 'warning' => Color::Amber,
                 'danger' => Color::Rose,
@@ -37,7 +37,7 @@ class PanelTheme
             ->sidebarWidth('16rem')
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString(
-                '<link rel="stylesheet" href="'.asset('css/panel.css').'?v=11">'
+                '<link rel="stylesheet" href="'.asset('css/panel.css').'?v='.filemtime(public_path('css/panel.css')).'">'
             ));
     }
 }

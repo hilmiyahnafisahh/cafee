@@ -64,10 +64,10 @@ return [
     */
 
     'temporary_file_upload' => [
-        'disk' => 'public',    // Simpan temp upload di disk public agar bisa diakses via ngrok
-        'rules' => null,       // Example: ['file', 'mimes:png,jpg']  | Default: ['required', 'file', 'max:12288'] (12MB)
+        'disk' => 'local',     // Jangan 'public': file sementara belum divalidasi dan tidak boleh bisa dibuka dari web
+        'rules' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
         'directory' => 'livewire-tmp',
-        'middleware' => null,  // Example: 'throttle:5,1'             | Default: 'throttle:60,1'
+        'middleware' => ['auth', 'throttle:60,1'],
         'preview_mimes' => [   // Supported file types for temporary pre-signed file URLs...
             'png', 'gif', 'bmp', 'svg', 'wav', 'mp4',
             'mov', 'avi', 'wmv', 'mp3', 'm4a',

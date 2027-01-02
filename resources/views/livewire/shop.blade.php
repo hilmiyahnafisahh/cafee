@@ -1,66 +1,80 @@
-<div class="shop wrap">
+<main class="shop wrap" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-effect="document.body.classList.toggle('no-scroll', open)">
     <section class="shop__menu">
         <div class="shop__head">
-            <div>
-                <span class="eyebrow">pesan online</span>
-                <h1 class="h1-sm">Mau ngopi apa hari ini?</h1>
-            </div>
-            <input type="search" wire:model.live.debounce.300ms="search" class="input search" placeholder="Cari menu…" aria-label="Cari menu">
+            <h1>Mau ngopi apa hari ini?</h1>
+            <input type="search" wire:model.live.debounce.300ms="search" class="input" placeholder="Cari menu" aria-label="Cari menu">
         </div>
 
         @if ($activeOrders)
-            <a href="{{ route('orders.index') }}" class="banner">Kamu punya {{ $activeOrders }} pesanan yang sedang berjalan → lihat status</a>
+            <a href="{{ route('orders.index') }}" class="note note--good"><span>{{ $activeOrders }} pesananmu sedang berjalan.</span><strong>Lihat status</strong></a>
         @endif
 
-        <div class="tabs tabs--scroll">
-            <button class="tab {{ $category === 'all' ? 'is-active' : '' }}" wire:click="$set('category', 'all')">Semua</button>
+        <div class="tabs" role="group" aria-label="Kategori">
+            <button class="tab" aria-pressed="{{ $category === 'all' ? 'true' : 'false' }}" wire:click="$set('category', 'all')">Semua</button>
             @foreach ($categories as $c)
-                <button class="tab {{ (string) $category === (string) $c->id ? 'is-active' : '' }}" wire:click="$set('category', '{{ $c->id }}')">{{ $c->name }}</button>
+                <button class="tab" aria-pressed="{{ $category === (string) $c->id ? 'true' : 'false' }}" wire:click="$set('category', '{{ $c->id }}')">{{ $c->name }}</button>
             @endforeach
         </div>
 
-        <div class="grid grid--shop">
-            @forelse ($menus as $menu)
-                <article class="card card--shop" wire:key="m-{{ $menu->id }}">
-                    <span class="card__cat">{{ $menu->category->name }}</span>
-                    <div class="card__img">
-                        @if ($menu->image)
-                            <img src="{{ asset('storage/'.$menu->image) }}" alt="{{ $menu->name }}" width="600" height="450" loading="lazy" decoding="async">
-                        @else
-                            <span class="mini-cup"><span></span></span>
-                        @endif
+        <div wire:loading.class="is-loading" wire:target="search, category">
+            @foreach ($categories as $c)
+                @continue(! $menus->has($c->id))
+                <section class="menu__group" wire:key="g-{{ $c->id }}">
+                    <h2>{{ $c->name }}</h2>
+                    <div class="grid">
+                        @foreach ($menus[$c->id] as $menu)
+                            <article class="card {{ isset($cart[$menu->id]) ? 'is-picked' : '' }}" wire:key="m-{{ $menu->id }}">
+                                <div class="card__img">
+                                    @if ($menu->image)
+                                        <img src="{{ asset('storage/'.$menu->image) }}" alt="" width="600" height="450" loading="lazy" decoding="async">
+                                    @else
+                                        @include('partials.cup')
+                                    @endif
+                                </div>
+                                <div class="card__body">
+                                    <h3>{{ $menu->name }}</h3>
+                                    <p class="card__desc">{{ $menu->description }}</p>
+                                    <div class="card__foot">
+                                        <span class="price">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                        @if (isset($cart[$menu->id]))
+                                            <div class="stepper">
+                                                <button wire:click="decrement({{ $menu->id }})" aria-label="Kurangi {{ $menu->name }}">−</button>
+                                                <span>{{ $cart[$menu->id]['qty'] }}</span>
+                                                <button wire:click="add({{ $menu->id }})" aria-label="Tambah {{ $menu->name }}">+</button>
+                                            </div>
+                                        @else
+                                            <button class="btn btn--outline" wire:click="add({{ $menu->id }})" aria-label="Tambah {{ $menu->name }}">Tambah</button>
+                                        @endif
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
-                    <h3>{{ $menu->name }}</h3>
-                    <p class="card__desc">{{ $menu->description }}</p>
-                    <div class="card__foot">
-                        <strong>Rp {{ number_format($menu->price, 0, ',', '.') }}</strong>
-                        @if (isset($cart[$menu->id]))
-                            <div class="stepper">
-                                <button wire:click="decrement({{ $menu->id }})" aria-label="Kurangi">−</button>
-                                <span>{{ $cart[$menu->id]['qty'] }}</span>
-                                <button wire:click="add({{ $menu->id }})" aria-label="Tambah">+</button>
-                            </div>
-                        @else
-                            <button class="add" wire:click="add({{ $menu->id }})">+ Tambah</button>
-                        @endif
-                    </div>
-                </article>
-            @empty
-                <p class="empty">Menu tidak ditemukan.</p>
-            @endforelse
+                </section>
+            @endforeach
+
+            @if ($menus->isEmpty())
+                <div class="empty">
+                    @include('partials.cup')
+                    <p>{{ $search !== '' ? 'Tidak ada menu yang cocok dengan "'.$search.'".' : 'Belum ada menu di kategori ini.' }}</p>
+                    <button class="btn btn--outline" wire:click="resetFilters">Tampilkan semua menu</button>
+                </div>
+            @endif
         </div>
     </section>
 
-    <aside class="cart {{ $cartOpen ? 'is-open' : '' }}">
+    <div class="cart__overlay" x-show="open" x-cloak x-transition.opacity x-on:click="open = false"></div>
+
+    <aside class="cart" :class="open && 'is-open'" aria-labelledby="cart-title">
         <div class="cart__head">
-            <h2 class="h2-sm">Pesananmu</h2>
-            <button class="cart__close" wire:click="$set('cartOpen', false)" aria-label="Tutup">✕</button>
+            <h2 id="cart-title">Pesananmu</h2>
+            <button type="button" class="btn btn--ghost cart__close" x-on:click="open = false">Tutup</button>
         </div>
 
         @if (! $count)
-            <div class="cart__empty">
-                <span class="mini-cup"><span></span></span>
-                <p>Keranjang masih kosong.<br>Tekan <b>+ Tambah</b> pada menu.</p>
+            <div class="empty">
+                @include('partials.cup')
+                <p>Keranjang masih kosong. Tekan Tambah pada menu yang kamu mau.</p>
             </div>
         @else
             <ul class="cart__items">
@@ -73,49 +87,43 @@
                                 <strong>{{ $m->name }}</strong>
                                 <small>Rp {{ number_format($m->price, 0, ',', '.') }}</small>
                             </div>
-                            <div class="stepper stepper--sm">
-                                <button wire:click="decrement({{ $id }})">−</button>
+                            <div class="stepper">
+                                <button wire:click="decrement({{ $id }})" aria-label="Kurangi {{ $m->name }}">−</button>
                                 <span>{{ $line['qty'] }}</span>
-                                <button wire:click="add({{ $id }})">+</button>
+                                <button wire:click="add({{ $id }})" aria-label="Tambah {{ $m->name }}">+</button>
                             </div>
                         </div>
-                        <input class="input input--sm" wire:model.blur="cart.{{ $id }}.notes" placeholder="Catatan (mis. less sugar)" maxlength="100">
+                        <input class="input" wire:model.blur="cart.{{ $id }}.notes" placeholder="Catatan, mis. less sugar" aria-label="Catatan untuk {{ $m->name }}" maxlength="100">
                     </li>
                 @endforeach
             </ul>
 
-            <div class="cart__form">
-                <label class="label">Makan di mana?</label>
-                <div class="seg">
-                    <label class="{{ $type === 'take_away' ? 'is-active' : '' }}"><input type="radio" wire:model.live="type" value="take_away"> Bawa pulang</label>
-                    <label class="{{ $type === 'dine_in' ? 'is-active' : '' }}"><input type="radio" wire:model.live="type" value="dine_in"> Makan di sini</label>
+            <span class="label" id="type-label">Makan di mana?</span>
+            <div class="seg" role="radiogroup" aria-labelledby="type-label">
+                <label><input type="radio" wire:model.live="type" name="type" value="take_away"> Bawa pulang</label>
+                <label><input type="radio" wire:model.live="type" name="type" value="dine_in"> Makan di sini</label>
+            </div>
+            @if ($type === 'dine_in')
+                <input class="input" wire:model="table_no" placeholder="Nomor meja" aria-label="Nomor meja" maxlength="10">
+                @error('table_no') <p class="err" role="alert">{{ $message }}</p> @enderror
+            @endif
+
+            <span class="label" id="method-label">Bayar pakai</span>
+            @if ($qrisEnabled)
+                <div class="seg" role="radiogroup" aria-labelledby="method-label">
+                    <label><input type="radio" wire:model.live="method" name="method" value="cash"> Tunai di kasir</label>
+                    <label><input type="radio" wire:model.live="method" name="method" value="qris"> QRIS / e-wallet</label>
                 </div>
-                @if ($type === 'dine_in')
-                    <input class="input" wire:model="table_no" placeholder="Nomor meja" inputmode="numeric">
-                    @error('table_no') <p class="err">{{ $message }}</p> @enderror
-                @endif
+            @else
+                <p class="muted">Tunai di kasir. Sebutkan kode pesanan saat membayar.</p>
+            @endif
+            @error('method') <p class="err" role="alert">{{ $message }}</p> @enderror
 
-                <label class="label">Bayar pakai</label>
-                @if ($qrisEnabled)
-                    <div class="seg">
-                        <label class="{{ $method === 'cash' ? 'is-active' : '' }}"><input type="radio" wire:model.live="method" value="cash"> Tunai di kasir</label>
-                        <label class="{{ $method === 'qris' ? 'is-active' : '' }}"><input type="radio" wire:model.live="method" value="qris"> QRIS / e-wallet</label>
-                    </div>
-                @else
-                    <p class="hint">💵 Tunai di kasir — sebutkan kode pesanan saat membayar.</p>
-                @endif
-                @error('method') <p class="err">{{ $message }}</p> @enderror
+            <textarea class="input" wire:model="notes" rows="2" placeholder="Catatan untuk barista (opsional)" aria-label="Catatan untuk barista" maxlength="255"></textarea>
 
-                <textarea class="input" wire:model="notes" rows="2" placeholder="Catatan untuk barista (opsional)" maxlength="255"></textarea>
-            </div>
-
-            @error('cart') <p class="err">{{ $message }}</p> @enderror
-
-            <div class="cart__total">
-                <span>Total</span>
-                <strong>Rp {{ number_format($total, 0, ',', '.') }}</strong>
-            </div>
-            <button class="btn-order btn-block" wire:click="checkout" wire:loading.attr="disabled">
+            <div class="total"><span>Total</span><strong>Rp {{ number_format($total, 0, ',', '.') }}</strong></div>
+            @error('cart') <p class="note note--bad" role="alert">{{ $message }}</p> @enderror
+            <button class="btn btn--primary btn--block" wire:click="checkout" wire:loading.attr="disabled" wire:target="checkout">
                 <span wire:loading.remove wire:target="checkout">{{ auth()->check() ? 'Pesan sekarang' : 'Masuk untuk memesan' }}</span>
                 <span wire:loading wire:target="checkout">Memproses…</span>
             </button>
@@ -123,9 +131,9 @@
     </aside>
 
     @if ($count)
-        <button class="cartbar" wire:click="$set('cartOpen', true)">
-            <span>{{ $count }} item · Rp {{ number_format($total, 0, ',', '.') }}</span>
-            <strong>Lihat keranjang →</strong>
+        <button type="button" class="cartbar" x-on:click="open = true">
+            <span>{{ $count }} item, Rp {{ number_format($total, 0, ',', '.') }}</span>
+            <strong>Lihat keranjang</strong>
         </button>
     @endif
-</div>
+</main>

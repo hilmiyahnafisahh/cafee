@@ -19,9 +19,11 @@ class PurchaseRequestService
 
     public function approve(PurchaseRequest $request, User $owner): PurchaseRequest
     {
-        $this->guard($request, 'submitted', $owner);
-
-        $request->update(['status' => 'approved', 'approver_id' => $owner->id, 'approved_at' => now()]);
+        DB::transaction(function () use ($request, $owner) {
+            $this->lockStatus($request);
+            $this->guard($request, 'submitted', $owner);
+            $request->update(['status' => 'approved', 'approver_id' => $owner->id, 'approved_at' => now()]);
+        });
         ActivityLog::record('purchase_request.approved', $request);
         $this->notify($request->requester, 'Pengajuan '.$request->code.' disetujui', 'Silakan belanja, lalu input harga asli & foto nota.', 'success', $request);
 
@@ -46,13 +48,15 @@ class PurchaseRequestService
 
     public function reject(PurchaseRequest $request, User $owner, string $reason): PurchaseRequest
     {
-        $this->guard($request, 'submitted', $owner);
-
         if (trim($reason) === '') {
             throw ValidationException::withMessages(['reject_reason' => 'Alasan penolakan wajib diisi.']);
         }
 
-        $request->update(['status' => 'rejected', 'approver_id' => $owner->id, 'reject_reason' => $reason]);
+        DB::transaction(function () use ($request, $owner, $reason) {
+            $this->lockStatus($request);
+            $this->guard($request, 'submitted', $owner);
+            $request->update(['status' => 'rejected', 'approver_id' => $owner->id, 'reject_reason' => $reason]);
+        });
         ActivityLog::record('purchase_request.rejected', $request, ['reason' => $reason]);
         $this->notify($request->requester, 'Pengajuan '.$request->code.' ditolak', $reason, 'danger', $request);
 
@@ -66,14 +70,16 @@ class PurchaseRequestService
      */
     public function complete(PurchaseRequest $request, array $actualPrices, string $receiptPath): PurchaseRequest
     {
-        if ($request->status !== 'approved') {
-            throw ValidationException::withMessages(['status' => 'Hanya pengajuan yang sudah disetujui yang bisa diselesaikan.']);
-        }
         if ($receiptPath === '') {
             throw ValidationException::withMessages(['receipt_image' => 'Nota pembelian wajib diunggah.']);
         }
 
         return DB::transaction(function () use ($request, $actualPrices, $receiptPath) {
+            $this->lockStatus($request);
+            if ($request->status !== 'approved') {
+                throw ValidationException::withMessages(['status' => 'Hanya pengajuan yang sudah disetujui yang bisa diselesaikan.']);
+            }
+
             $total = 0;
 
             foreach ($request->items()->with('ingredient')->get() as $item) {
@@ -133,6 +139,13 @@ class PurchaseRequestService
         Notification::make()->title($title)->body($body)->status($status)
             ->actions([Action::make('view')->label('Lihat')->button()->url($url)->markAsRead()])
             ->sendToDatabase($user);
+    }
+
+    /** Baca ulang status sambil dikunci, supaya klik ganda tidak menambah stok/pengeluaran dua kali. */
+    private function lockStatus(PurchaseRequest $request): void
+    {
+        $request->status = PurchaseRequest::query()->lockForUpdate()->findOrFail($request->id)->status;
+        $request->syncOriginalAttribute('status');
     }
 
     private function guard(PurchaseRequest $request, string $expected, User $owner): void

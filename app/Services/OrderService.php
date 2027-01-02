@@ -103,11 +103,15 @@ class OrderService
 
     public function transition(Order $order, string $status): Order
     {
-        if (! $order->canTransitionTo($status)) {
-            throw ValidationException::withMessages(['status' => "Status tidak bisa diubah dari {$order->status} ke {$status}."]);
-        }
-
         return DB::transaction(function () use ($order, $status) {
+            // Baca ulang status sambil dikunci: dua klik bersamaan tidak boleh memotong stok dua kali.
+            $order->status = Order::query()->lockForUpdate()->findOrFail($order->id)->status;
+            $order->syncOriginalAttribute('status');
+
+            if (! $order->canTransitionTo($status)) {
+                throw ValidationException::withMessages(['status' => "Status tidak bisa diubah dari {$order->status} ke {$status}."]);
+            }
+
             $order->update(['status' => $status]);
 
             if ($status === 'cancelled') {
@@ -117,6 +121,23 @@ class OrderService
             if ($status === 'completed') {
                 $this->consumeIngredients($order);
             }
+
+            return $order;
+        });
+    }
+
+    /** Terima uang tunai di kasir untuk pesanan online yang masih menunggu bayar. */
+    public function receiveCash(Order $order, User $cashier): Order
+    {
+        return DB::transaction(function () use ($order, $cashier) {
+            $this->transition($order, 'paid');
+
+            $payment = $order->payments()->latest('id')->firstOrFail();
+            if ($payment->method !== 'cash') {
+                throw ValidationException::withMessages(['status' => 'Pesanan ini tidak dibayar tunai.']);
+            }
+            $payment->update(['status' => 'paid', 'paid_at' => now()]);
+            $order->update(['cashier_id' => $cashier->id]);
 
             return $order;
         });

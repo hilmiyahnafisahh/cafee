@@ -117,13 +117,13 @@ class Cashier extends Page
             ->modalDescription(fn (array $arguments) => 'Pastikan uang Rp '.number_format((int) Order::find($arguments['order'] ?? 0)?->total, 0, ',', '.').' sudah diterima.')
             ->modalSubmitActionLabel('Ya, sudah dibayar')
             ->action(function (array $arguments, OrderService $orders) {
-                $order = Order::query()->with('payment')->find($arguments['order'] ?? 0);
-                if (! $order || $order->status !== 'pending' || $order->payment?->method !== 'cash') {
+                try {
+                    $order = $orders->receiveCash(Order::query()->findOrFail($arguments['order'] ?? 0), auth()->user());
+                } catch (ValidationException $e) {
+                    Notification::make()->title(collect($e->errors())->flatten()->first())->danger()->send();
+
                     return;
                 }
-                $order->payment->update(['status' => 'paid', 'paid_at' => now()]);
-                $order->update(['cashier_id' => auth()->id()]);
-                $orders->transition($order, 'paid');
                 Notification::make()->title('Pembayaran '.$order->code.' diterima')->body('Pesanan masuk antrean untuk dibuat.')->success()->send();
             });
     }

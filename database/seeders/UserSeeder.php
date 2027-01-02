@@ -48,6 +48,11 @@ class UserSeeder extends Seeder
             $lines[] = str_pad(User::ROLES[$role], 10).$email.'  /  '.$password;
         }
 
+        // Tes juga menjalankan seeder ini; jangan timpa daftar akun yang asli.
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
         File::put(base_path('AKUN-LOGIN.txt'), implode(PHP_EOL, $lines).PHP_EOL);
         $this->command?->info('Akun dibuat. Lihat AKUN-LOGIN.txt untuk password.');
     }

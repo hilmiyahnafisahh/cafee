@@ -1,5 +1,13 @@
-# File unggahan tidak boleh dieksekusi
-<FilesMatch "\.(?i:php\d?|phtml|phar|pl|py|cgi|sh)$">
+# Hanya gambar dan PDF yang boleh dibuka; jenis file lain (php, html, svg, ...) ditolak
+<FilesMatch "^">
     Require all denied
 </FilesMatch>
+<FilesMatch "(?i)^[^.]+\.(jpe?g|png|webp|gif|pdf)$">
+    Require all granted
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
 Options -Indexes
+# Nota lama masih di folder ini; hanya boleh dibuka lewat /nota/{id} setelah login
+RedirectMatch 404 (?i)/storage/receipts(/|$)

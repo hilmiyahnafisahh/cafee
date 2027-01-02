@@ -8,7 +8,7 @@
                             <div class="ghc-pos__wait">
                                 <div>
                                     <strong>{{ $o->code }}</strong>
-                                    <small>{{ $o->customer_name }} · {{ $o->items->sum('qty') }} item</small>
+                                    <small>{{ $o->customer_name }}, {{ $o->items->sum('qty') }} item</small>
                                 </div>
                                 <span class="ghc-pos__price">Rp {{ number_format($o->total, 0, ',', '.') }}</span>
                                 {{ ($this->confirmCashAction)(['order' => $o->id]) }}
@@ -26,7 +26,7 @@
                     @endforeach
                 </div>
                 <x-filament::input.wrapper prefix-icon="heroicon-m-magnifying-glass">
-                    <x-filament::input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari menu" />
+                    <x-filament::input type="search" wire:model.live.debounce.300ms="search" placeholder="Cari menu" aria-label="Cari menu" />
                 </x-filament::input.wrapper>
             </div>
 
@@ -53,9 +53,9 @@
                         <li wire:key="pl-{{ $id }}">
                             <span>{{ $m->name }}<small>Rp {{ number_format($m->price * $qty, 0, ',', '.') }}</small></span>
                             <span class="ghc-pos__stepper">
-                                <button type="button" wire:click="decrement({{ $id }})">−</button>
+                                <button type="button" wire:click="decrement({{ $id }})" aria-label="Kurangi {{ $m->name }}">−</button>
                                 <b>{{ $qty }}</b>
-                                <button type="button" wire:click="add({{ $id }})">+</button>
+                                <button type="button" wire:click="add({{ $id }})" aria-label="Tambah {{ $m->name }}">+</button>
                             </span>
                         </li>
                     @endforeach
@@ -63,7 +63,7 @@
 
                 <div class="ghc-pos__form">
                     <x-filament::input.wrapper>
-                        <x-filament::input wire:model="customerName" placeholder="Nama pelanggan (opsional)" />
+                        <x-filament::input wire:model="customerName" placeholder="Nama pelanggan (opsional)" aria-label="Nama pelanggan" />
                     </x-filament::input.wrapper>
                     <div class="ghc-pos__row">
                         <x-filament::input.wrapper>
@@ -74,7 +74,7 @@
                         </x-filament::input.wrapper>
                         @if ($type === 'dine_in')
                             <x-filament::input.wrapper>
-                                <x-filament::input wire:model="tableNo" placeholder="No. meja" />
+                                <x-filament::input wire:model="tableNo" placeholder="No. meja" aria-label="Nomor meja" />
                             </x-filament::input.wrapper>
                         @endif
                     </div>

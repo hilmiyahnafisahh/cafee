@@ -26,7 +26,8 @@ class ExpireOrders extends Command
             ->get();
 
         foreach ($expired as $order) {
-            $orders->transition($order, 'cancelled');
+            // Satu pesanan yang barusan dibayar tidak boleh menggagalkan sisanya.
+            rescue(fn () => $orders->transition($order, 'cancelled'), report: false);
         }
 
         $this->info("{$expired->count()} pesanan dibatalkan.");
