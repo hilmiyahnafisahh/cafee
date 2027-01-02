@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Order;
 use App\Services\MidtransService;
 use App\Services\OrderService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -41,7 +42,11 @@ class OrderDetail extends Component
     public function cancel(OrderService $orders): void
     {
         $this->authorize('cancel', $this->order);
-        $orders->transition($this->order, 'cancelled');
+        try {
+            $orders->transition($this->order, 'cancelled');
+        } catch (ValidationException) {
+            $this->addError('pay', 'Pesanan ini sudah dibayar, jadi tidak bisa dibatalkan.');
+        }
         $this->order->refresh();
     }
 

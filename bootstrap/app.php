@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Middleware\EnsureRole;
+use App\Http\Middleware\LogoutInactiveUser;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo(fn ($request) => AuthController::homeFor($request->user()));
+
+        // Reset kata sandi mengeluarkan sesi lama; akun nonaktif langsung keluar.
+        $middleware->authenticateSessions();
+        $middleware->web(append: [LogoutInactiveUser::class]);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'role' => EnsureRole::class,

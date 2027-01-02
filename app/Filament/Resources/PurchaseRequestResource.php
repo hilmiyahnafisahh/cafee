@@ -121,7 +121,7 @@ class PurchaseRequestResource extends Resource
                         $record->items->map(fn ($item) => Forms\Components\TextInput::make("prices.{$item->id}")
                             ->label("{$item->item_name} ({$item->qty} {$item->unit})")->prefix('Rp')->numeric()->required()->minValue(0))->all()
                     ),
-                    Forms\Components\FileUpload::make('receipt_image')->label('Foto nota')->required()->directory('receipts')
+                    Forms\Components\FileUpload::make('receipt_image')->label('Foto nota')->required()->disk('local')->visibility('private')->directory('receipts')
                         ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])->maxSize(4096),
                 ])
                 ->action(function (PurchaseRequest $record, array $data) use ($service) {
@@ -161,7 +161,9 @@ class PurchaseRequestResource extends Resource
                 ]),
                 Infolists\Components\TextEntry::make('total_estimate')->label('Total estimasi')->rupiah(),
                 Infolists\Components\TextEntry::make('total_actual')->label('Total realisasi')->rupiah()->placeholder('-'),
-                Infolists\Components\ImageEntry::make('receipt_image')->label('Nota')->visible(fn ($record) => filled($record->receipt_image)),
+                Infolists\Components\TextEntry::make('receipt_image')->label('Nota')->visible(fn ($record) => filled($record->receipt_image))
+                    ->formatStateUsing(fn () => 'Buka nota')->icon('heroicon-o-document-text')->color('primary')
+                    ->url(fn (PurchaseRequest $record) => route('receipts.show', $record), shouldOpenInNewTab: true),
             ]),
         ]);
     }

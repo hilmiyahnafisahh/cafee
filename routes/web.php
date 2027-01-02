@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReportController;
 use App\Livewire\MyOrders;
 use App\Livewire\OrderDetail;
@@ -29,4 +30,5 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
 Route::post('/webhook/midtrans', [PaymentController::class, 'webhook'])->middleware('throttle:120,1')->name('webhook.midtrans');
 
+Route::get('/nota/{purchaseRequest}', ReceiptController::class)->middleware('auth')->name('receipts.show');
 Route::get('/admin/laporan/pdf', [ReportController::class, 'pdf'])->middleware(['auth', 'role:owner'])->name('reports.pdf');
